@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit GA4 de MTN Cameroun (mtn.cm) · Christian Sapngun</title>
+<meta name="description" content="Étude indépendante : audit Google Analytics 4, consentement et performance de mtn.cm, avec plan de mesure, tableau de bord et feuille de route.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../">Christian Sapngun</a>
+  <nav><a href="../../#projets">Projets</a><a href="../../#certifications">Certifications</a><a href="../../#contact">Contact</a></nav>
+</div></header>
+<main><div class="wrap"><article>
+<a class="back" href="../../#projets">← Retour au portfolio</a>
+<p class="eyebrow" style="margin-top:28px">Étude de cas · Décembre 2026</p>
+<h1>Audit Google Analytics de MTN Cameroun (mtn.cm)</h1>
+<p class="meta">Google Analytics 4 · Google Tag Manager · Consent Mode · Looker Studio · Web Performance</p>
+
+<div class="note"><b>Étude indépendante de portfolio.</b> Cet audit a été réalisé à titre personnel, à partir d’informations publiquement observables sur mtn.cm (code source, requêtes réseau, outils publics). Il n’a été ni commandé, ni validé par MTN Cameroon, et n’est affilié à aucune entité du groupe MTN. Aucune donnée interne (trafic, conversions, configuration de la propriété GA4) n’a été consultée : les constats décrivent ce qu’un visiteur peut observer, et les recommandations sont des hypothèses à valider avec l’équipe en place.</div>
+
+<h2>Résumé exécutif</h2>
+<p>mtn.cm collecte un <code>page_view</code> GA4 avant tout consentement, mais ne mesure aucune des actions qui comptent pour MTN (achat de forfait, MoMo, WhatsApp, boutiques).</p>
+<ul>
+<li><b>Tags :</b> deux propriétés GA4 (G-CB6MS8YMWP et G-DJRDF5JQXE) en gtag.js, sans Google Tag Manager ni balise Google Ads ; aucun pixel Meta ou TikTok.</li>
+<li><b>Consentement :</b> deux outils de cookies chargés en même temps (Cookiebot et CookieYes), Consent Mode v2 envoyé trop tard, pas de bouton de refus au premier niveau.</li>
+<li><b>Mesure métier :</b> seule la mesure améliorée par défaut est active ; les conversions se jouent hors du site (USSD, WhatsApp, applis) et ne sont pas suivies.</li>
+<li><b>Performance :</b> Core Web Vitals en échec, LCP mobile de 4,8 s chez les vrais utilisateurs et page d’accueil de 18,9 Mo.</li>
+</ul>
+<p>Recommandation principale : corriger le consentement en deux semaines, puis déployer via GTM un plan de 12 événements dont 6 conversions, suivi dans un tableau de bord Looker Studio de quatre pages.</p>
+
+<h2>Méthodologie et périmètre</h2>
+<p>L’observation a eu lieu le 17 décembre 2026, dans un navigateur Chrome de bureau sans consentement donné (la bannière cookies laissée ouverte).</p>
+<ul>
+<li><b>Pages auditées :</b> accueil anglais (mtn.cm/), accueil français (mtn.cm/fr/), localisateur de boutiques (mtn.cm/help/find-a-store/), menus de navigation (Shop, Explore, Help).</li>
+<li><b>Techniques :</b> lecture du <code>dataLayer</code> et des objets globaux JavaScript, liste des ressources chargées (Resource Timing), décodage des paramètres des requêtes GA4 (<code>tid</code>, <code>en</code>, <code>gcs</code>, <code>gcd</code>, <code>npa</code>), lecture de la configuration publique des balises Google (<code>gtag/js?id=</code>).</li>
+<li><b>Performance :</b> PageSpeed Insights (Lighthouse + données terrain CrUX) et mesures du navigateur.</li>
+<li><b>Hors périmètre :</b> propriétés GA4 et comptes publicitaires (pas d’accès), applications MyMTN et MoMo, sous-domaines yamo.mtn.cm et momo.mtn.cm, parcours après acceptation des cookies.</li>
+</ul>
+
+<h2>Inventaire des tags détectés</h2>
+<p>Le site (WordPress, thème « mtn-vivid-wp ») charge deux propriétés GA4 distinctes via gtag.js, deux plateformes de gestion du consentement et un chat Genesys. Aucun pixel publicitaire tiers (Meta, TikTok, Snap, LinkedIn) ni outil de heatmap n’a été observé.</p>
+<div class="table"><table>
+<tr><th>Outil</th><th>Identifiant / hôte</th><th>Mode de déploiement</th><th>Observation</th></tr>
+<tr><td>Google Analytics 4 (propriété 1)</td><td>G-CB6MS8YMWP (balise Google GT-PZMD7K8)</td><td>gtag.js codé en dur</td><td>Envoie un <code>page_view</code> sur chaque page, Google Signals activé (« LIMITED_EXTERNAL »)</td></tr>
+<tr><td>Google Analytics 4 (propriété 2)</td><td>G-DJRDF5JQXE (balise Google GT-NNSDK6SP)</td><td>gtag.js en script inline</td><td>Configurée, mais aucune requête de collecte observée pendant la session</td></tr>
+<tr><td>Mesure améliorée GA4</td><td>Les deux propriétés</td><td>Paramètres de la balise</td><td>Défilement, clics sortants, formulaires, vidéo, historique (SPA) activés ; masquage des e-mails activé</td></tr>
+<tr><td>Google Tag Manager</td><td>Aucun conteneur GTM-XXXX</td><td>—</td><td>Pas de GTM : chaque changement de tracking passe par le code du thème</td></tr>
+<tr><td>DoubleClick</td><td>stats.g.doubleclick.net</td><td>Via Google Signals</td><td>Requête envoyée en même temps que le <code>page_view</code></td></tr>
+<tr><td>Cookiebot (CMP 1)</td><td>consent.cookiebot.com</td><td>Script <code>uc.js</code></td><td>Chargé, mais sa bannière n’est pas affichée (aucun consentement enregistré)</td></tr>
+<tr><td>CookieYes (CMP 2)</td><td>cdn-cookieyes.com</td><td>Script <code>script.js</code> + <code>banner.js</code></td><td>C’est la bannière visible pour l’utilisateur</td></tr>
+<tr><td>Genesys Cloud Messenger</td><td>apps.euw2.pure.cloud</td><td>4 iframes</td><td>Chat et module d’offres, chargé dès l’arrivée sur la page</td></tr>
+</table></div>
+<p>Aucune balise Google Ads (AW-) n’a été détectée sur les pages visitées. Les campagnes payantes, s’il y en a, ne peuvent donc pas être optimisées sur des conversions du site.</p>
+
+<h2>Consentement et confidentialité</h2>
+<p>Le <code>page_view</code> GA4 part avant tout choix de l’utilisateur, sans état de consentement déclaré : c’est le point le plus important de l’audit.</p>
+<ul>
+<li><b>Hit avant consentement.</b> Sur l’accueil anglais et français, la requête <code>analytics.google.com/g/collect</code> (propriété G-CB6MS8YMWP) est envoyée alors que la bannière est encore ouverte. Le paramètre <code>gcd=13l3l3l3l1l1</code> indique qu’aucun signal Consent Mode n’était défini (lettre « l »), le paramètre <code>gcs</code> est absent et <code>npa=0</code> (publicité personnalisée non désactivée).</li>
+<li><b>Pas de <code>consent default</code>.</b> Le <code>dataLayer</code> ne contient qu’un <code>consent update</code> à « denied » pour tous les signaux, poussé après les deux <code>config</code>. Consent Mode v2 est donc présent, mais dans le mauvais ordre : il doit être déclaré par défaut avant le chargement de gtag.js.</li>
+<li><b>Deux CMP en parallèle.</b> Cookiebot et CookieYes sont tous deux chargés. Seule la bannière CookieYes s’affiche ; Cookiebot reste en arrière-plan avec un consentement vide. Deux outils pour une même fonction ajoutent du poids et un risque de signaux contradictoires.</li>
+<li><b>Bannière déséquilibrée.</b> Le premier niveau propose « Customise » et « Accept All », sans bouton « Reject All » de même niveau.</li>
+<li><b>Langue.</b> Sur mtn.cm/fr/, la bannière et le titre de la page restent en anglais, alors que le contenu est en français.</li>
+</ul>
+<p>Contexte réglementaire : la <a href="https://cio-mag.com/?p=59861" target="_blank" rel="noopener">loi camerounaise n° 2024/017 du 23 décembre 2024</a> sur la protection des données à caractère personnel est <a href="https://droitmediasfinance.com/index.php/actualites/droit-tech-fintech/1297-cameroun-la-loi-sur-la-protection-des-donnees-a-caractere-personnel-entre-en-vigueur-ce-23-juin-2026" target="_blank" rel="noopener">entrée en vigueur le 23 juin 2026</a> et fait du consentement une base centrale du traitement. Le RGPD reste la référence de bonnes pratiques, et Google exige Consent Mode v2 pour les audiences de l’EEE. L’interprétation exacte pour les cookies analytiques est à confirmer avec un juriste : cet audit n’est pas un avis juridique.</p>
+
+<h2>Parcours clés et événements probables</h2>
+<p>Les actions qui comptent pour MTN se terminent presque toutes hors de mtn.cm (USSD, WhatsApp, applis, sous-domaines), donc la mesure actuelle, limitée au <code>page_view</code> et à la mesure améliorée, ne voit pas la conversion.</p>
+<div class="table"><table>
+<tr><th>Parcours</th><th>Point de sortie observé</th><th>Ce que GA4 capte probablement aujourd’hui</th><th>Ce qui manque</th></tr>
+<tr><td>Forfaits et tarifs</td><td>Pages /offers/, codes USSD affichés (ex. *222*0#), YaMo sur yamo.mtn.cm</td><td><code>page_view</code>, éventuellement <code>click</code> sortant vers yamo.mtn.cm</td><td>Offre consultée, code USSD copié, clic « Acheter », mesure cross-domain avec YaMo</td></tr>
+<tr><td>Recharge / transfert de crédit</td><td>Page Me2U, aucune recharge en ligne sur le site</td><td><code>page_view</code></td><td>Intention de recharge (clic code USSD, ouverture appli MyMTN)</td></tr>
+<tr><td>MoMo</td><td>Liens vers momo.mtn.com, momo.mtn.cm, page Virtual Card</td><td><code>click</code> sortant</td><td>Clics vers les stores d’applis, clics MoMo par emplacement, cross-domain</td></tr>
+<tr><td>Boutiques</td><td>Tableau des boutiques (filtres région/ville), prise de rendez-vous /fr/prise-de-rendez-vous/</td><td><code>page_view</code>, <code>form_start</code> / <code>form_submit</code> si formulaire HTML standard</td><td>Recherche et filtre de boutique, clic appel (3 liens <code>tel:</code>), rendez-vous confirmé</td></tr>
+<tr><td>Contact et support</td><td>Zigi sur WhatsApp (bit.ly, 12 liens sur une page), chat Genesys, FAQ</td><td><code>click</code> sortant vers bit.ly</td><td>Ouverture et usage du chat, clic WhatsApp par emplacement, recherche FAQ</td></tr>
+<tr><td>Recrutement</td><td>Portail Oracle Cloud</td><td><code>click</code> sortant</td><td>Clic « View vacancies » comme micro-conversion</td></tr>
+</table></div>
+<p>Comme le <code>consent update</code> à « denied » arrive juste après le premier hit, ces événements de mesure améliorée ne sont plus envoyés pour les visiteurs qui n’acceptent pas. Pendant la session (défilement de la page inclus), aucun hit autre que le <code>page_view</code> initial n’a été observé.</p>
+
+<h2>Performance et Core Web Vitals</h2>
+<p>L’accueil échoue à l’évaluation Core Web Vitals sur mobile comme sur ordinateur, à cause du LCP : 4,8 s sur mobile chez les vrais utilisateurs, pour un seuil « bon » de 2,5 s.</p>
+<div class="table"><table>
+<tr><th>Indicateur</th><th>Mobile</th><th>Ordinateur</th><th>Seuil « bon »</th></tr>
+<tr><td>LCP terrain (CrUX, 28 jours)</td><td>4,8 s</td><td>6,1 s</td><td>≤ 2,5 s</td></tr>
+<tr><td>INP terrain</td><td>197 ms</td><td>39 ms</td><td>≤ 200 ms</td></tr>
+<tr><td>CLS terrain</td><td>0,02</td><td>0,01</td><td>≤ 0,1</td></tr>
+<tr><td>FCP terrain</td><td>3,8 s</td><td>4,9 s</td><td>≤ 1,8 s</td></tr>
+<tr><td>TTFB terrain</td><td>1,4 s</td><td>non disponible</td><td>≤ 0,8 s</td></tr>
+<tr><td>Score Performance Lighthouse (labo)</td><td>47 / 100</td><td>75 / 100</td><td>≥ 90</td></tr>
+<tr><td>LCP Lighthouse (labo)</td><td>9,6 s</td><td>1,9 s</td><td>≤ 2,5 s</td></tr>
+<tr><td>Poids total de la page</td><td>18,9 Mo</td><td>—</td><td>&lt; 2 à 3 Mo recommandés</td></tr>
+<tr><td>Scores Accessibilité / Bonnes pratiques / SEO</td><td>83 / 92 / 75</td><td>80 / 100 / 75</td><td>—</td></tr>
+</table></div>
+<p>Source : <a href="https://pagespeed.web.dev/analysis/https-mtn-cm/iysq32euga1xkxf37pp1qa?form_factor=mobile" target="_blank" rel="noopener">PageSpeed Insights, rapport du 17 décembre 2026</a>.</p>
+<p>Principales causes relevées par Lighthouse :</p>
+<ul>
+<li><b>Images :</b> 12,8 Mo d’économies possibles (formats modernes, dimensions adaptées), aucune des 48 images de l’accueil en chargement différé (<code>loading="lazy"</code>).</li>
+<li><b>Ressources bloquant le rendu :</b> environ 4,9 s d’économie estimée ; HTTP/2 non utilisé sur une partie des ressources (2,65 s).</li>
+<li><b>JavaScript :</b> 1,4 Mo de JS inutilisé et 536 Ko non minifiés ; deux CMP, deux gtag.js et le chat Genesys chargés dès l’arrivée.</li>
+<li><b>Cache :</b> 4,4 Mo servis avec une durée de cache trop courte.</li>
+<li><b>SEO de base :</b> pas de balise meta description ni de <code>h1</code> sur l’accueil, pas d’image Open Graph.</li>
+</ul>
+<p>Pour un marché où l’accès se fait surtout en 3G/4G sur mobile, le poids de 18,9 Mo coûte aussi de la data aux visiteurs, et donc probablement des abandons avant le premier <code>page_view</code>.</p>
+
+<h2>Écarts et risques identifiés</h2>
+<p>Huit écarts ressortent, classés par gravité ; les trois premiers touchent à la conformité et à la fiabilité des données.</p>
+<div class="table"><table>
+<tr><th>#</th><th>Écart</th><th>Impact</th><th>Gravité</th></tr>
+<tr><td>1</td><td><code>page_view</code> et requête DoubleClick envoyés avant consentement, sans <code>consent default</code></td><td>Risque de non-conformité, perte de confiance</td><td class="sev c">Critique</td></tr>
+<tr><td>2</td><td>Deux CMP actives (Cookiebot + CookieYes)</td><td>Signaux de consentement contradictoires, poids inutile</td><td class="sev h">Élevée</td></tr>
+<tr><td>3</td><td>Deux propriétés GA4 dont une sans collecte observée</td><td>Chiffres divergents selon le rapport consulté, gouvernance floue</td><td class="sev h">Élevée</td></tr>
+<tr><td>4</td><td>Aucun événement métier (USSD, WhatsApp, appli, rendez-vous)</td><td>Impossible de mesurer l’efficacité du site sur les ventes et le support</td><td class="sev h">Élevée</td></tr>
+<tr><td>5</td><td>Pas de mesure cross-domain (yamo.mtn.cm, momo.mtn.cm, momo.mtn.com)</td><td>Sessions coupées, attribution fausse vers les sous-domaines</td><td class="sev m">Moyenne</td></tr>
+<tr><td>6</td><td>Pas de GTM ni de couche de données structurée</td><td>Chaque évolution de tracking dépend d’un développeur</td><td class="sev m">Moyenne</td></tr>
+<tr><td>7</td><td>Pas de balise Google Ads de conversion</td><td>Campagnes optimisées sans signal de conversion du site</td><td class="sev m">Moyenne</td></tr>
+<tr><td>8</td><td>LCP mobile de 4,8 s et page de 18,9 Mo</td><td>Abandons avant la collecte, trafic sous-estimé</td><td class="sev m">Moyenne</td></tr>
+</table></div>
+<p>Point d’attention complémentaire : la bannière et le titre en anglais sur la version française, et l’absence de bouton de refus au premier niveau.</p>
+
+<h2>Plan de mesure proposé</h2>
+<p>Le plan relie trois objectifs business à des KPI et à une douzaine d’événements GA4, dont six marqués comme événements clés (conversions).</p>
+<h3>Objectifs et KPI</h3>
+<div class="table"><table>
+<tr><th>Objectif business</th><th>KPI principal</th><th>KPI secondaires</th></tr>
+<tr><td>Vendre des forfaits et services (data, voix, YaMo, MTN Home)</td><td>Taux d’intention d’achat (sessions avec <code>select_offer</code> ou <code>ussd_code_copy</code> / sessions sur /offers/)</td><td>Offres les plus consultées, clics vers YaMo, demandes MTN Home</td></tr>
+<tr><td>Développer MoMo et les applis</td><td>Clics vers les stores et MoMo par session</td><td>Répartition iOS / Android, pages sources des téléchargements</td></tr>
+<tr><td>Réduire le coût du support</td><td>Taux de résolution en libre-service (sessions FAQ sans contact ensuite)</td><td>Ouvertures Zigi / chat, recherches FAQ sans résultat, rendez-vous boutique</td></tr>
+</table></div>
+<h3>Événements recommandés</h3>
+<div class="table"><table>
+<tr><th>Événement GA4</th><th>Déclencheur</th><th>Paramètres</th><th>Événement clé</th></tr>
+<tr><td><code>view_offer</code></td><td>Affichage d’une fiche forfait</td><td>offer_name, offer_category, price_xaf, language</td><td>Non</td></tr>
+<tr><td><code>select_offer</code></td><td>Clic « Acheter » / « Souscrire »</td><td>offer_name, channel (ussd, yamo, app)</td><td><b>Oui</b></td></tr>
+<tr><td><code>ussd_code_copy</code></td><td>Copie ou clic sur un code USSD (tel:)</td><td>ussd_code, offer_name</td><td><b>Oui</b></td></tr>
+<tr><td><code>app_store_click</code></td><td>Clic vers Google Play ou App Store</td><td>app_name (mymtn, momo, ayoba), store</td><td><b>Oui</b></td></tr>
+<tr><td><code>momo_click</code></td><td>Clic vers momo.mtn.com / momo.mtn.cm</td><td>link_location, destination</td><td>Non</td></tr>
+<tr><td><code>whatsapp_click</code></td><td>Clic vers Zigi (WhatsApp)</td><td>link_location, page_type</td><td><b>Oui</b></td></tr>
+<tr><td><code>chat_open</code></td><td>Ouverture du chat Genesys</td><td>page_type</td><td>Non</td></tr>
+<tr><td><code>store_search</code></td><td>Filtre région / ville du localisateur</td><td>region, city, results_count</td><td>Non</td></tr>
+<tr><td><code>store_call</code></td><td>Clic tel: sur une boutique</td><td>store_name, city</td><td>Non</td></tr>
+<tr><td><code>appointment_booked</code></td><td>Confirmation de rendez-vous boutique</td><td>store_name, reason</td><td><b>Oui</b></td></tr>
+<tr><td><code>lead_submit</code></td><td>Formulaire MTN Home ou Business envoyé</td><td>form_name, offer_name</td><td><b>Oui</b></td></tr>
+<tr><td><code>faq_search</code></td><td>Recherche dans l’aide</td><td>search_term, results_count</td><td>Non</td></tr>
+</table></div>
+<h3>Dimensions et paramétrages transverses</h3>
+<ul>
+<li>Dimensions personnalisées : language (fr / en), page_type, offer_category, link_location.</li>
+<li>Mesure cross-domain entre mtn.cm, yamo.mtn.cm et momo.mtn.cm.</li>
+<li>Filtre du trafic interne et des développeurs, exclusion des référents de paiement.</li>
+<li>Conservation des données à 14 mois et export BigQuery pour l’historique.</li>
+<li>Import des événements clés dans Google Ads si des campagnes Search ou Display sont actives.</li>
+</ul>
+
+<h2>Tableau de bord proposé (Looker Studio)</h2>
+<p>Un rapport Looker Studio de quatre pages, branché sur la propriété GA4 unique, suffit à suivre le plan de mesure.</p>
+<div class="table"><table>
+<tr><th>Page</th><th>Public</th><th>Contenu</th></tr>
+<tr><td>1. Vue d’ensemble</td><td>Direction marketing</td><td>Utilisateurs, sessions, événements clés et taux de conversion, évolution vs période précédente, répartition fr / en et mobile / ordinateur</td></tr>
+<tr><td>2. Offres et ventes</td><td>Product marketing</td><td>Entonnoir <code>view_offer</code> → <code>select_offer</code> → <code>ussd_code_copy</code> / clic YaMo, top offres, canal choisi (USSD, YaMo, appli)</td></tr>
+<tr><td>3. MoMo et applis</td><td>Équipes digitales</td><td><code>app_store_click</code> par appli et par store, <code>momo_click</code> par emplacement, pages sources</td></tr>
+<tr><td>4. Support et boutiques</td><td>Service client</td><td>Ouvertures WhatsApp et chat, recherches FAQ sans résultat, recherches de boutiques par région, rendez-vous pris</td></tr>
+</table></div>
+<p>Filtres globaux : période, langue, appareil, source / support. Un bandeau rappelle la part estimée de trafic non mesuré faute de consentement, pour lire les chiffres avec prudence.</p>
+
+<h2>Feuille de route priorisée</h2>
+<p>Trois phases sur environ trois mois : d’abord la conformité, ensuite la mesure métier, enfin la performance et le pilotage.</p>
+<h3>Semaines 1 à 2 : conformité et socle</h3>
+<ul>
+<li>Garder une seule CMP (CookieYes ou Cookiebot) et retirer l’autre.</li>
+<li>Déclarer <code>gtag('consent', 'default', {… 'denied'})</code> avant gtag.js, activer Consent Mode v2 (mode avancé pour la modélisation).</li>
+<li>Ajouter un bouton « Tout refuser » au premier niveau et traduire la bannière en français.</li>
+<li>Choisir une propriété GA4 de référence et retirer l’autre balise.</li>
+</ul>
+<h3>Semaines 3 à 6 : mesure métier</h3>
+<ul>
+<li>Installer Google Tag Manager et une couche de données (dataLayer) décrivant page, langue et offre.</li>
+<li>Déployer les 12 événements du plan, marquer les 6 événements clés, configurer le cross-domain.</li>
+<li>Recetter avec GA4 DebugView et Tag Assistant.</li>
+</ul>
+<h3>Semaines 7 à 12 : performance et pilotage</h3>
+<ul>
+<li>Compresser les images (WebP / AVIF), activer le lazy loading, différer le chat Genesys au clic.</li>
+<li>Viser un LCP mobile inférieur à 2,5 s, suivi mensuel dans CrUX.</li>
+<li>Publier le tableau de bord Looker Studio et lier GA4 à Google Ads et Search Console.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+<li>mtn.cm, mtn.cm/fr/, localisateur de boutiques : observations navigateur du 17 décembre 2026</li>
+<li><a href="https://pagespeed.web.dev/analysis/https-mtn-cm/iysq32euga1xkxf37pp1qa?form_factor=mobile" target="_blank" rel="noopener">PageSpeed Insights, mtn.cm</a></li>
+<li><a href="https://cio-mag.com/?p=59861" target="_blank" rel="noopener">Loi n° 2024/017 sur la protection des données personnelles (CIO Mag)</a></li>
+<li><a href="https://droitmediasfinance.com/index.php/actualites/droit-tech-fintech/1297-cameroun-la-loi-sur-la-protection-des-donnees-a-caractere-personnel-entre-en-vigueur-ce-23-juin-2026" target="_blank" rel="noopener">Entrée en vigueur le 23 juin 2026 (Droit Médias Finance)</a></li>
+</ul>
+<a class="back" href="../../#projets">← Retour au portfolio</a>
+</article></div></main>
+<footer><div class="wrap">© 2026 Christian Sapngun · Étude indépendante réalisée à partir de données publiques ; non affiliée à MTN Cameroon ni au groupe MTN.</div></footer>
+</body>
+</html>
