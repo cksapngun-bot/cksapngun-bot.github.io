@@ -49,3 +49,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;bac
 .back{display:inline-block;margin:28px 0 0;text-decoration:none;font-size:15px}
 .meta{color:var(--muted);font-size:15px;margin-bottom:24px}
 @media (max-width:600px){header.top nav a{margin-left:12px;font-size:14px}.hero{padding:56px 0 40px}}
+figure.shot{margin:20px 0 32px}
+figure.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+figure.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.project .thumb{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0 16px;display:block}

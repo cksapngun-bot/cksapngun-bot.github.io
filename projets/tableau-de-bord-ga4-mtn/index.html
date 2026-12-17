@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord Looker Studio : plan de mesure GA4 de mtn.cm · Christian Sapngun</title>
+<meta name="description" content="Démo de portfolio : tableau de bord Looker Studio de quatre pages construit sur le plan de mesure GA4 proposé pour mtn.cm, avec des données fictives.">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../">Christian Sapngun</a>
+  <nav><a href="../../#projets">Projets</a><a href="../../#certifications">Certifications</a><a href="../../#contact">Contact</a></nav>
+</div></header>
+<main><div class="wrap"><article>
+<a class="back" href="../../#projets">← Retour au portfolio</a>
+<p class="eyebrow" style="margin-top:28px">Étude de cas · Décembre 2026</p>
+<h1>Tableau de bord Looker Studio pour le plan de mesure GA4 de mtn.cm</h1>
+<p class="meta">Looker Studio · Google Sheets · Champs calculés · Plan de mesure GA4 · Data visualisation</p>
+
+<div class="note"><b>Démo de portfolio, données fictives.</b> Ce tableau de bord prolonge mon <a href="../audit-ga4-mtn-cameroun/">audit indépendant de mtn.cm</a>. Je n’ai aucun accès aux données de MTN Cameroon : tous les chiffres affichés ont été générés par un script, selon la structure du plan de mesure proposé dans l’audit. Ils ne reflètent pas l’activité réelle du site. Projet personnel, non affilié à MTN.</div>
+
+<h2>Objectif</h2>
+<p>Montrer à quoi ressemblerait le suivi du plan de mesure une fois déployé : quatre pages, une par public (direction, product marketing, équipes digitales, service client), avec les KPI définis dans l’audit.</p>
+
+<h2>Ce que j’ai construit</h2>
+<ul>
+<li><b>Jeu de données :</b> 16 semaines simulées (31 août – 13 déc. 2026), environ 16 400 lignes dans Google Sheets, avec les 12 événements GA4 du plan et leurs paramètres (offre, canal d’achat, appli, store, emplacement du lien, région, résultat FAQ). Saisonnalité, pic de campagne fin novembre, répartition fr / en et mobile / ordinateur réalistes.</li>
+<li><b>Modèle :</b> 16 champs calculés dans Looker Studio (événements clés, taux d’événements clés, taux d’intention d’achat, clics stores, MoMo, WhatsApp, recherches FAQ sans résultat, rendez-vous boutique…).</li>
+<li><b>Rapport :</b> 4 pages au même gabarit (KPI avec tendance, évolution hebdomadaire, répartition, tableau détaillé, comparaison), barre de filtres pour l’utilisateur et un encadré de lecture sur chaque page.</li>
+</ul>
+
+<div class="kpis">
+  <div class="kpi"><b>4</b><span>pages, une par public</span></div>
+  <div class="kpi"><b>12</b><span>événements GA4 modélisés</span></div>
+  <div class="kpi"><b>16</b><span>champs calculés</span></div>
+  <div class="kpi"><b>16</b><span>semaines de données fictives</span></div>
+</div>
+
+<h2>Les quatre pages</h2>
+<figure class="shot"><img src="img/page1.webp" alt="Page 1, vue d’ensemble : sessions, utilisateurs, événements clés, taux d’événements clés, évolution hebdomadaire, langue, canal et appareil" loading="lazy" width="1203" height="1099"><figcaption><b>1. Vue d’ensemble</b> (direction marketing) : volumes, événements clés et taux d’événements clés, par semaine, langue, canal et appareil. Un encadré rappelle que le Consent Mode réduit les volumes mesurés.</figcaption></figure>
+<figure class="shot"><img src="img/page2.webp" alt="Page 2, offres et ventes : vues d’offres, sélections, copies de code USSD, taux d’intention d’achat, canal d’achat et offres" loading="lazy" width="1203" height="1099"><figcaption><b>2. Offres et ventes</b> (product marketing) : entonnoir <code>view_offer</code> → <code>select_offer</code> → <code>ussd_code_copy</code>, canal d’achat (USSD, YaMo, appli) et classement des offres. L’achat se fait hors du site, on suit donc l’intention.</figcaption></figure>
+<figure class="shot"><img src="img/page3.webp" alt="Page 3, MoMo et applis : clics vers les stores et MoMo, par store, appli et emplacement du lien" loading="lazy" width="1203" height="1099"><figcaption><b>3. MoMo et applis</b> (équipes digitales) : <code>app_store_click</code> par appli et par store, <code>momo_click</code> par emplacement du lien.</figcaption></figure>
+<figure class="shot"><img src="img/page4.webp" alt="Page 4, support et boutiques : WhatsApp, chat, recherches FAQ sans résultat, rendez-vous et recherches de boutiques par région" loading="lazy" width="1203" height="1062"><figcaption><b>4. Support et boutiques</b> (service client) : WhatsApp et chat, recherches FAQ sans résultat, recherches de boutiques, appels et rendez-vous par région.</figcaption></figure>
+
+<h2>Choix de conception</h2>
+<ul>
+<li><b>Une page par public :</b> chacun trouve ses KPI sans filtrer un rapport fourre-tout.</li>
+<li><b>Même gabarit partout :</b> 4 KPI en haut, une tendance, une répartition, un détail. Le lecteur sait où regarder d’une page à l’autre.</li>
+<li><b>Intention plutôt qu’achat :</b> sur mtn.cm, le paiement passe par l’USSD, YaMo ou l’appli. Le rapport mesure donc des signaux d’intention, et le dit.</li>
+<li><b>Honnêteté sur les données :</b> chaque page porte la mention « données fictives » et rappelle l’effet du consentement sur les volumes.</li>
+</ul>
+
+<h2>Limites</h2>
+<p>Les données sont simulées : les tendances illustrent la lecture du rapport, pas la réalité de mtn.cm. Sur une vraie propriété GA4, le rapport serait branché sur le connecteur GA4 natif (ou sur l’export BigQuery), avec les dimensions personnalisées décrites dans le plan de mesure.</p>
+
+<a class="back" href="../../#projets">← Retour au portfolio</a>
+</article></div></main>
+<footer><div class="wrap">© 2026 Christian Sapngun · Projet personnel réalisé avec des données fictives, non affilié à MTN.</div></footer>
+</body>
+</html>
